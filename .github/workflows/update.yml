@@ -11,6 +11,11 @@ on:
     - cron: "17 5 2,16 12 *"
     - cron: "17 5 2,16 1,2,3,4 *"
   workflow_dispatch:
+    inputs:
+      test_date:
+        description: "動作確認用：この日付として実行（例 2026-09-10）。空なら今日"
+        required: false
+        default: ""
 
 permissions:
   contents: write
@@ -24,7 +29,7 @@ jobs:
         with:
           python-version: "3.12"
       - name: 公開データを取りに行く
-        run: python scripts/update.py
+        run: python scripts/update.py ${{ github.event.inputs.test_date }}
       - name: 変わっていれば保存
         run: |
           if ! git diff --quiet data/data.json; then
