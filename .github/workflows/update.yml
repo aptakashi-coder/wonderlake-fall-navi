@@ -1,0 +1,36 @@
+name: データの自動更新
+
+on:
+  schedule:
+    # 時刻はすべて UTC 05:17（アラスカ時間の前日 夜9:17ごろ）
+    # 7/15〜10/17 は毎日（ワンダーレイクの気温・初霜、気象局の7日予報）
+    - cron: "17 5 16-31 7 *"
+    - cron: "17 5 * 8,9 *"
+    - cron: "17 5 1-18 10 *"
+    # 12月〜4月の2日・16日（衛星データの答え合わせ。前の年の分が出ていれば取り込む）
+    - cron: "17 5 2,16 12 *"
+    - cron: "17 5 2,16 1,2,3,4 *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: 公開データを取りに行く
+        run: python scripts/update.py
+      - name: 変わっていれば保存
+        run: |
+          if ! git diff --quiet data/data.json; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+            git add data/data.json
+            git commit -m "データを自動更新 $(date -u +%Y-%m-%d)"
+            git push
+          fi
