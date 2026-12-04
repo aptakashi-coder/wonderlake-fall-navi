@@ -161,7 +161,7 @@ def main():
         except Exception as e:  # 1つ失敗しても他は続ける
             print(f"{name}: 取得できませんでした ({e})")
     if changed:
-        data["updated"] = today.isoformat()
+        data["updated"] = dt.datetime.now(AK).date().isoformat()
         DATA.write_text(json.dumps(data, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
         print("data/data.json を更新しました")
 
